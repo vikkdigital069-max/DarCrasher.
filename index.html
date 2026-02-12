@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DarCrasher</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#000;
+    color:#fff;
+}
+
+/* ================= LOGIN ================= */
+
+#loginPage{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+.logo{
+    width:130px;
+    height:130px;
+    border-radius:50%;
+    margin-bottom:20px;
+}
+
+.login-box{
+    width:90%;
+    max-width:350px;
+    border:2px solid #fff;
+    border-radius:30px;
+    padding:25px;
+    text-align:center;
+}
+
+.input-group{
+    position:relative;
+    margin:15px 0;
+}
+
+.input-group img{
+    position:absolute;
+    width:22px;
+    left:15px;
+    top:50%;
+    transform:translateY(-50%);
+}
+
+.input-group input{
+    width:100%;
+    padding:12px 15px 12px 45px;
+    border-radius:25px;
+    border:1px solid #fff;
+    background:#000;
+    color:#fff;
+}
+
+.login-btn{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:25px;
+    background:#fff;
+    color:#000;
+    font-size:18px;
+    margin-top:10px;
+    cursor:pointer;
+}
+
+/* ================= LOADING ================= */
+
+#loadingPage{
+    display:none;
+    height:100vh;
+    justify-content:center;
+    align-items:center;
+    background:#000;
+}
+
+#loadingPage video{
+    width:90%;
+    max-width:400px;
+    border-radius:25px;
+}
+
+/* ================= DASHBOARD ================= */
+
+#dashboard{
+    display:none;
+    padding:20px;
+}
+
+.card{
+    background:#111;
+    padding:20px;
+    border-radius:25px;
+    margin-bottom:20px;
+}
+
+.user-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.user-header img{
+    width:60px;
+    height:60px;
+    border-radius:50%;
+}
+
+.menu-btn{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border-radius:15px;
+    border:none;
+    background:#333;
+    color:#fff;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.dashboard-video{
+    width:100%;
+    border-radius:25px;
+    margin-top:15px;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+    <img src="dar.jpg" class="logo">
+
+    <div class="login-box">
+        <h2>DarCrasher</h2>
+
+        <div class="input-group">
+            <img src="j1.jpg">
+            <input type="text" id="username" placeholder="Username">
+        </div>
+
+        <div class="input-group">
+            <img src="j2.jpg">
+            <input type="password" id="password" placeholder="Password">
+        </div>
+
+        <button class="login-btn" onclick="login()">Login</button>
+    </div>
+</div>
+
+<!-- LOADING PAGE -->
+<div id="loadingPage">
+    <video id="loadingVideo" src="secreen.mp4" autoplay></video>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+
+    <div class="card">
+        <div class="user-header">
+            <div>
+                <h3 id="displayName"></h3>
+                <p id="displayRole"></p>
+            </div>
+            <img src="dar.jpg">
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Menu DarCrasher</h2>
+
+        <button class="menu-btn" onclick="createAccount()">Create Account</button>
+        <button class="menu-btn" onclick="openTelegram()">Open Telegram</button>
+        <button class="menu-btn" onclick="logout()">Logout</button>
+
+        <video class="dashboard-video" src="secreen.mp4" autoplay controls></video>
+    </div>
+
+</div>
+
+<script>
+
+/* ================= DEFAULT OWNER ================= */
+
+if(!localStorage.getItem("users")){
+    const defaultUsers = [
+        {username:"Vikk", password:"201312", role:"owner"}
+    ];
+    localStorage.setItem("users", JSON.stringify(defaultUsers));
+}
+
+/* ================= AUTO LOGIN CHECK ================= */
+
+window.onload = function(){
+    let currentUser = localStorage.getItem("currentUser");
+    if(currentUser){
+        showDashboard();
+    }
+};
+
+/* ================= LOGIN ================= */
+
+function login(){
+
+    let username = document.getElementById("username").value;
+    let password = document.getElementById("password").value;
+
+    let users = JSON.parse(localStorage.getItem("users"));
+
+    let found = users.find(u => 
+        u.username === username && u.password === password
+    );
+
+    if(found){
+
+        localStorage.setItem("currentUser", JSON.stringify(found));
+
+        document.getElementById("loginPage").style.display="none";
+        document.getElementById("loadingPage").style.display="flex";
+
+        let vid = document.getElementById("loadingVideo");
+
+        vid.onended = function(){
+            document.getElementById("loadingPage").style.display="none";
+            showDashboard();
+        }
+
+    }else{
+        alert("Login gagal!");
+    }
+}
+
+/* ================= SHOW DASHBOARD ================= */
+
+function showDashboard(){
+
+    let user = JSON.parse(localStorage.getItem("currentUser"));
+    if(!user) return;
+
+    document.getElementById("loginPage").style.display="none";
+    document.getElementById("loadingPage").style.display="none";
+    document.getElementById("dashboard").style.display="block";
+
+    document.getElementById("displayName").innerText = user.username;
+    document.getElementById("displayRole").innerText = user.role;
+}
+
+/* ================= CREATE ACCOUNT ================= */
+
+function createAccount(){
+
+    let current = JSON.parse(localStorage.getItem("currentUser"));
+
+    let allowedRoles = [];
+
+    if(current.role === "owner"){
+        allowedRoles = ["admin","reseller","user"];
+    }
+    else if(current.role === "admin"){
+        allowedRoles = ["reseller","user"];
+    }
+    else if(current.role === "reseller"){
+        allowedRoles = ["user"];
+    }
+    else{
+        alert("User tidak punya akses!");
+        return;
+    }
+
+    let newUser = prompt("Masukkan Username:");
+    if(!newUser) return;
+
+    let newPass = prompt("Masukkan Password:");
+    if(!newPass) return;
+
+    let newRole = prompt("Masukkan Role: " + allowedRoles.join(","));
+
+    if(!allowedRoles.includes(newRole)){
+        alert("Role tidak diizinkan!");
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem("users"));
+
+    users.push({
+        username:newUser,
+        password:newPass,
+        role:newRole
+    });
+
+    localStorage.setItem("users", JSON.stringify(users));
+
+    alert("Akun berhasil dibuat!");
+}
+
+/* ================= TELEGRAM ================= */
+
+function openTelegram(){
+    window.location.href="https://t.me/+hBAl9L0i2OU0Nzll";
+}
+
+/* ================= LOGOUT ================= */
+
+function logout(){
+    localStorage.removeItem("currentUser");
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>
